@@ -3,9 +3,7 @@
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow%2FKeras-3-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
-<!-- After you add .github/workflows/ci.yml, uncomment and fix the path:
 ![CI](https://github.com/jaydenxaf/Adversarial-Image-Sandbox/actions/workflows/ci.yml/badge.svg)
--->
 
 An adversarial machine learning pipeline built from scratch in TensorFlow/Keras. It trains a VGG-style CNN on CIFAR-10, breaks it with **FGSM** and **PGD** attacks, and then hardens it with a custom **adversarial training loop**, measuring exactly what that robustness costs in clean accuracy.
 
@@ -81,13 +79,13 @@ CIFAR-10 is downloaded automatically by Keras on first run. Trained models are s
 
 ```bash
 # 1. Train the undefended baseline model on CIFAR-10
-python3 src/train.py
+python3 -m src.train
 
 # 2. Train the robust model with the custom 50/50 adversarial loop
-python3 src/defense.py
+python3 -m src.defense
 
 # 3. Run FGSM and PGD against both models and generate metrics
-python3 src/evaluate.py
+python3 -m src.evaluate
 ```
 
 For a guided tour, open [`notebooks/01_walkthrough.ipynb`](notebooks/01_walkthrough.ipynb).
@@ -123,7 +121,7 @@ For a guided tour, open [`notebooks/01_walkthrough.ipynb`](notebooks/01_walkthro
 - [ ] Add a stronger evaluation (AutoAttack)
 - [ ] Add L2-norm attacks
 - [ ] Test attack transferability between the baseline and robust models
-- [ ] Add unit tests (attack stays inside the ε-ball and the valid pixel range)
+- [x] Add unit tests (attack stays inside the ε-ball and the valid pixel range)
 
 ## References
 

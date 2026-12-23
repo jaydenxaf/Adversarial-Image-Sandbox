@@ -2,7 +2,7 @@ import os
 import tensorflow as tf
 import keras
 from keras.datasets import cifar10
-from model import create_vgg_cnn
+from src.model import create_vgg_cnn
 
 # Bypasses the macOS SSL certificate check for dataset download
 import ssl
