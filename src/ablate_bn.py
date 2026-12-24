@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import time
 import numpy as np
 import tensorflow as tf
 import keras
@@ -93,9 +94,14 @@ def main():
             (f"100% PGD (GN g={args.groups})", 1.0, "group", "ablation_100pgd_gn.keras")
         )
 
+    out_dir = os.path.dirname(args.out)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+
     results = []
     for name, adv_ratio, norm, filename in configs:
         print(f"\n=== Running: {name} ===")
+        t0 = time.perf_counter()
         save_path = None if args.no_save else os.path.join("models", filename)
         model = train_robust_model(
             adv_ratio=adv_ratio,
@@ -113,7 +119,13 @@ def main():
         metrics = evaluate_model(
             model, x_test, y_test, eval_size=args.eval_size, seed=args.seed
         )
-        row = {"name": name, "adv_ratio": adv_ratio, "norm": norm, **metrics}
+        row = {
+            "name": name,
+            "adv_ratio": adv_ratio,
+            "norm": norm,
+            "elapsed_sec": round(time.perf_counter() - t0, 1),
+            **metrics,
+        }
 
         if norm == "batch":
             print(f"--- BN clean-stat recalibration diagnostic: {name} ---")
@@ -125,6 +137,9 @@ def main():
             )
 
         results.append(row)
+        with open(args.out, "w") as f:
+            json.dump({"args": vars(args), "results": results}, f, indent=2)
+        print(f"Saved checkpoint ({len(results)}/{len(configs)}) to {args.out}")
 
     print("\n| Run | Clean (10k) | FGSM ε=8/255 | PGD-10 ε=8/255 |")
     print("| :--- | :--- | :--- | :--- |")
@@ -140,15 +155,7 @@ def main():
                 f"{c['fgsm_eps8']*100:.2f}% | {c['pgd10_eps8']*100:.2f}% |"
             )
 
-    out_dir = os.path.dirname(args.out)
-    if out_dir:
-        os.makedirs(out_dir, exist_ok=True)
-    with open(args.out, "w") as f:
-        json.dump(
-            {"args": vars(args), "results": results},
-            f,
-            indent=2,
-        )
+    print(f"\nFinished. Saved ablation results to {args.out}")
     print(f"\nSaved ablation results to {args.out}")
 
 

@@ -43,44 +43,55 @@ def train_robust_model(
         metrics=["accuracy"],
     )
 
+    loss_fn = keras.losses.SparseCategoricalCrossentropy()
+
+    @tf.function
+    def train_step(x_batch, y_batch):
+        if adv_ratio >= 1.0:
+            x_batch_train = projected_gradient_descent(
+                robust_model, x_batch, y_batch,
+                epsilon=epsilon, alpha=alpha, num_iter=pgd_steps,
+            )
+            y_batch_train = y_batch
+        elif adv_ratio <= 0.0:
+            x_batch_train = x_batch
+            y_batch_train = y_batch
+        else:
+            split = tf.cast(
+                tf.cast(tf.shape(x_batch)[0], tf.float32) * adv_ratio, tf.int32
+            )
+            x_adv_part = projected_gradient_descent(
+                robust_model, x_batch[:split], y_batch[:split],
+                epsilon=epsilon, alpha=alpha, num_iter=pgd_steps,
+            )
+            x_batch_train = tf.concat([x_adv_part, x_batch[split:]], axis=0)
+            y_batch_train = tf.concat([y_batch[:split], y_batch[split:]], axis=0)
+
+        with tf.GradientTape() as tape:
+            predictions = robust_model(x_batch_train, training=True)
+            loss_value = loss_fn(y_batch_train, predictions)
+
+        grads = tape.gradient(loss_value, robust_model.trainable_variables)
+        robust_model.optimizer.apply_gradients(
+            zip(grads, robust_model.trainable_variables)
+        )
+        return loss_value, y_batch_train, predictions
+
     train_dataset = tf.data.Dataset.from_tensor_slices((x_train, y_train))
-    train_dataset = train_dataset.shuffle(
-        buffer_size=10000, seed=seed, reshuffle_each_iteration=True
-    ).batch(batch_size)
+    train_dataset = (
+        train_dataset.shuffle(
+            buffer_size=10000, seed=seed, reshuffle_each_iteration=True
+        )
+        .batch(batch_size)
+        .prefetch(tf.data.AUTOTUNE)
+    )
 
     for epoch in range(epochs):
         epoch_loss = tf.keras.metrics.Mean()
         epoch_acc = tf.keras.metrics.SparseCategoricalAccuracy()
 
         for step, (x_batch, y_batch) in enumerate(train_dataset):
-            if adv_ratio >= 1.0:
-                x_batch_train = projected_gradient_descent(
-                    robust_model, x_batch, y_batch,
-                    epsilon=epsilon, alpha=alpha, num_iter=pgd_steps,
-                )
-                y_batch_train = y_batch
-            elif adv_ratio <= 0.0:
-                x_batch_train = x_batch
-                y_batch_train = y_batch
-            else:
-                split = int(x_batch.shape[0] * adv_ratio)
-                x_adv_part = projected_gradient_descent(
-                    robust_model, x_batch[:split], y_batch[:split],
-                    epsilon=epsilon, alpha=alpha, num_iter=pgd_steps,
-                )
-                x_batch_train = tf.concat([x_adv_part, x_batch[split:]], axis=0)
-                y_batch_train = tf.concat([y_batch[:split], y_batch[split:]], axis=0)
-
-            with tf.GradientTape() as tape:
-                predictions = robust_model(x_batch_train, training=True)
-                loss_value = robust_model.compute_loss(
-                    x_batch_train, y_batch_train, predictions
-                )
-
-            grads = tape.gradient(loss_value, robust_model.trainable_variables)
-            robust_model.optimizer.apply_gradients(
-                zip(grads, robust_model.trainable_variables)
-            )
+            loss_value, y_batch_train, predictions = train_step(x_batch, y_batch)
             epoch_loss.update_state(loss_value)
             epoch_acc.update_state(y_batch_train, predictions)
 
