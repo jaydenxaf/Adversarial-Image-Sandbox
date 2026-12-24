@@ -1,0 +1,60 @@
+{
+  "args": {
+    "seed": 42,
+    "epochs": 10,
+    "batch_size": 128,
+    "eval_size": 2000,
+    "groups": 8,
+    "include_100_gn": true,
+    "no_save": false,
+    "out": "results/bn_ablation_e10.json"
+  },
+  "results": [
+    {
+      "name": "100% PGD (BN)",
+      "adv_ratio": 1.0,
+      "norm": "batch",
+      "elapsed_sec": 441.9,
+      "clean_10k": 0.6019999980926514,
+      "fgsm_eps8": 0.3865,
+      "pgd10_eps8": 0.3565,
+      "recalibrated_clean_bn": {
+        "clean_10k": 0.5978999733924866,
+        "fgsm_eps8": 0.386,
+        "pgd10_eps8": 0.3655
+      }
+    },
+    {
+      "name": "50/50 Mixed (BN)",
+      "adv_ratio": 0.5,
+      "norm": "batch",
+      "elapsed_sec": 281.2,
+      "clean_10k": 0.6978999972343445,
+      "fgsm_eps8": 0.3645,
+      "pgd10_eps8": 0.3085,
+      "recalibrated_clean_bn": {
+        "clean_10k": 0.7020999789237976,
+        "fgsm_eps8": 0.3645,
+        "pgd10_eps8": 0.312
+      }
+    },
+    {
+      "name": "50/50 Mixed (GN g=8)",
+      "adv_ratio": 0.5,
+      "norm": "group",
+      "elapsed_sec": 433.3,
+      "clean_10k": 0.6833999752998352,
+      "fgsm_eps8": 0.3575,
+      "pgd10_eps8": 0.304
+    },
+    {
+      "name": "100% PGD (GN g=8)",
+      "adv_ratio": 1.0,
+      "norm": "group",
+      "elapsed_sec": 700.2,
+      "clean_10k": 0.5835000276565552,
+      "fgsm_eps8": 0.3745,
+      "pgd10_eps8": 0.346
+    }
+  ]
+}

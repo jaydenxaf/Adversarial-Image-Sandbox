@@ -1,0 +1,70 @@
+{
+  "config": {
+    "seed": 42,
+    "eval_size": 10000,
+    "batch_size": 128,
+    "epsilons": [
+      "0",
+      "2/255",
+      "8/255",
+      "16/255"
+    ],
+    "pgd_alpha": 0.00784313725490196,
+    "pgd_steps": 10,
+    "baseline_path": "models/baseline_vgg.keras",
+    "robust_path": "models/ablation_50mix_bn.keras"
+  },
+  "white_box": {
+    "Baseline VGG": {
+      "FGSM": {
+        "0": 0.8439,
+        "2/255": 0.3038,
+        "8/255": 0.0596,
+        "16/255": 0.0699
+      },
+      "PGD": {
+        "0": 0.8439,
+        "2/255": 0.1485,
+        "8/255": 0.0,
+        "16/255": 0.0
+      }
+    },
+    "Robust VGG": {
+      "FGSM": {
+        "0": 0.6979,
+        "2/255": 0.6055,
+        "8/255": 0.3514,
+        "16/255": 0.1525
+      },
+      "PGD": {
+        "0": 0.6979,
+        "2/255": 0.6026,
+        "8/255": 0.2991,
+        "16/255": 0.1259
+      }
+    }
+  },
+  "transfer_eps_8_255": {
+    "Baseline -> Robust": {
+      "FGSM": 0.6606,
+      "PGD": 0.6671
+    },
+    "Robust -> Baseline": {
+      "FGSM": 0.5407,
+      "PGD": 0.4981
+    }
+  },
+  "gradient_masking_check": {
+    "epsilon": 0.25098039215686274,
+    "alpha": 0.03137254901960784,
+    "num_iter": 20,
+    "Baseline VGG": {
+      "FGSM": 0.096,
+      "PGD": 0.0
+    },
+    "Robust VGG": {
+      "FGSM": 0.034,
+      "PGD": 0.0
+    }
+  }
+}

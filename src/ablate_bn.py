@@ -156,8 +156,6 @@ def main():
             )
 
     print(f"\nFinished. Saved ablation results to {args.out}")
-    print(f"\nSaved ablation results to {args.out}")
-
 
 if __name__ == "__main__":
     main()
