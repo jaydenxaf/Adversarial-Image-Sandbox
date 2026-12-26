@@ -1,5 +1,6 @@
 import tensorflow as tf
 
+
 def fast_gradient_sign_method(model, images, labels, epsilon):
     """
     Generates an adversarial perturbation using a single-step FGSM attack.
@@ -8,8 +9,9 @@ def fast_gradient_sign_method(model, images, labels, epsilon):
     with tf.GradientTape() as tape:
         tape.watch(images)
         predictions = model(images, training=False)
-        loss = tf.keras.losses.sparse_categorical_crossentropy(labels, predictions)
-        
+        loss = tf.keras.losses.sparse_categorical_crossentropy(
+            labels, predictions, from_logits=True
+        )        
     # Calculate the gradient of the loss with respect to the input pixels
     gradient = tape.gradient(loss, images)
     
@@ -39,8 +41,9 @@ def projected_gradient_descent(model, images, labels, epsilon, alpha=2/255, num_
         with tf.GradientTape() as tape:
             tape.watch(adv_images)
             predictions = model(adv_images, training=False)
-            loss = tf.keras.losses.sparse_categorical_crossentropy(labels, predictions)
-            
+            loss = tf.keras.losses.sparse_categorical_crossentropy(
+                labels, predictions, from_logits=True
+            )            
         # Get the gradient relative to the current adversarial image state
         gradient = tape.gradient(loss, adv_images)
         signed_grad = tf.sign(gradient)

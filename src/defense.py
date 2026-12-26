@@ -1,13 +1,12 @@
 import os
-import tensorflow as tf
-import keras
-from keras.datasets import cifar10
-from src.model import create_vgg_cnn
-from src.attacks import projected_gradient_descent
 
-# Bypass macOS SSL certificate check
-import ssl
-ssl._create_default_https_context = ssl._create_unverified_context
+import keras
+import tensorflow as tf
+from keras.datasets import cifar10
+
+from src.attacks import projected_gradient_descent
+from src.model import create_vgg_cnn
+
 
 def train_robust_model(
     adv_ratio=0.5,
@@ -39,11 +38,11 @@ def train_robust_model(
     robust_model = create_vgg_cnn(norm=norm, groups=groups)
     robust_model.compile(
         optimizer="adam",
-        loss="sparse_categorical_crossentropy",
+        loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True),
         metrics=["accuracy"],
     )
 
-    loss_fn = keras.losses.SparseCategoricalCrossentropy()
+    loss_fn = keras.losses.SparseCategoricalCrossentropy(from_logits=True)
 
     @tf.function
     def train_step(x_batch, y_batch):
@@ -113,4 +112,5 @@ def train_robust_model(
 
     return robust_model
 
-if __name__ == "__main__": train_robust_model()
+if __name__ == "__main__": 
+    train_robust_model()

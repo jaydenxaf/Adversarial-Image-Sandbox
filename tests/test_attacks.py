@@ -34,7 +34,7 @@ def model():
             keras.Input(shape=(32, 32, 3)),
             layers.Conv2D(4, 3, activation="relu"),
             layers.Flatten(),
-            layers.Dense(10, activation="softmax"),
+            layers.Dense(10),
         ]
     )
 
@@ -115,7 +115,7 @@ def test_pgd_projection_holds_when_step_size_exceeds_epsilon(model, images, labe
 
 def test_pgd_increases_loss(model, images, labels):
     """Sanity check: PGD is gradient *ascent*, so loss should go up, not down."""
-    loss_fn = keras.losses.SparseCategoricalCrossentropy()
+    loss_fn = keras.losses.SparseCategoricalCrossentropy(from_logits=True)
     clean_loss = float(loss_fn(labels, model(images)))
     adv = run_attack("pgd", model, images, labels, 8 / 255)
     adv_loss = float(loss_fn(labels, model(adv)))

@@ -2,17 +2,15 @@ import argparse
 import json
 import os
 import time
+
+import keras
 import numpy as np
 import tensorflow as tf
-import keras
 from keras import layers
 from keras.datasets import cifar10
 
 from src.attacks import fast_gradient_sign_method, projected_gradient_descent
 from src.defense import train_robust_model
-
-import ssl
-ssl._create_default_https_context = ssl._create_unverified_context
 
 
 def evaluate_model(model, x_test, y_test, eval_size=2000, epsilon=8/255, seed=42):
@@ -46,24 +44,24 @@ def recalibrate_bn_on_clean(model, x_clean, batch_size=128):
     cloned.set_weights(model.get_weights())
     cloned.compile(
         optimizer="adam",
-        loss="sparse_categorical_crossentropy",
+        loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True),
         metrics=["accuracy"],
     )
 
-    bn_layers = [l for l in cloned.layers if isinstance(l, layers.BatchNormalization)]
-    orig_momentums = [l.momentum for l in bn_layers]
-    for l in bn_layers:
-        l.moving_mean.assign(tf.zeros_like(l.moving_mean))
-        l.moving_variance.assign(tf.ones_like(l.moving_variance))
-        l.momentum = 0.9  # ~78 batches on 10k images -> 0.9^78 ≈ 0.0003 init weight
+    bn_layers = [layer for layer in cloned.layers if isinstance(layer, layers.BatchNormalization)]
+    orig_momentums = [layer.momentum for layer in bn_layers]
+    for layer in bn_layers:
+        layer.moving_mean.assign(tf.zeros_like(layer.moving_mean))
+        layer.moving_variance.assign(tf.ones_like(layer.moving_variance))
+        layer.momentum = 0.9  # ~78 batches on 10k images -> 0.9^78 ≈ 0.0003 init weight
 
     for start in range(0, len(x_clean), batch_size):
         x = tf.convert_to_tensor(x_clean[start : start + batch_size])
         for layer in cloned.layers:
             x = layer(x, training=isinstance(layer, layers.BatchNormalization))
 
-    for l, m in zip(bn_layers, orig_momentums):
-        l.momentum = m
+    for layer, m in zip(bn_layers, orig_momentums):
+        layer.momentum = m
     return cloned
 
 

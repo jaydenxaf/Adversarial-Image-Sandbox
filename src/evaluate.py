@@ -129,7 +129,9 @@ def save_examples_plot(
     adv_base = np.argmax(baseline_model(x_adv, training=False).numpy(), axis=1)
     adv_rob = np.argmax(robust_model(x_adv, training=False).numpy(), axis=1)
 
-    fooled = [i for i in range(pool_size) if clean_base[i] == y_flat[i] and adv_base[i] != y_flat[i]]
+    fooled = [
+        i for i in range(pool_size) if clean_base[i] == y_flat[i] and adv_base[i] != y_flat[i]
+    ]
     others = [i for i in range(pool_size) if i not in fooled]
     indices = (fooled + others)[:n_examples]
 

@@ -1,5 +1,6 @@
 from keras import layers, models
 
+
 def _norm_layer(norm, groups):
     if norm == "batch":
         return layers.BatchNormalization()
@@ -40,7 +41,7 @@ def create_vgg_cnn(input_shape=(32, 32, 3), num_classes=10, norm="batch", groups
     model.add(layers.Dense(128, activation='relu')) 
     model.add(_norm_layer(norm, groups))
     model.add(layers.Dropout(0.5))
-    model.add(layers.Dense(num_classes, activation='softmax'))
+    model.add(layers.Dense(num_classes))
     return model
 
 if  __name__ == "__main__":
