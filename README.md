@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow%2FKeras-3-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![CI](https://github.com/jaydenxaf/Adversarial-Image-Sandbox/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/jaydenxf/Adversarial-Image-Sandbox/actions/workflows/ci.yml/badge.svg)
 
 An adversarial machine learning pipeline built from scratch in TensorFlow/Keras. It trains a VGG-style CNN on CIFAR-10, breaks it with **FGSM** and **PGD** attacks, and then hardens it with a custom **adversarial training loop**, measuring exactly what that robustness costs in clean accuracy.
 
@@ -99,7 +99,7 @@ Clean-BN recalibration moves clean accuracy by less than ±0.5 points, and `Grou
 ## Quick Start
 
 ```bash
-git clone https://github.com/jaydenxaf/Adversarial-Image-Sandbox.git
+git clone https://github.com/jaydenxf/Adversarial-Image-Sandbox.git
 cd Adversarial-Image-Sandbox
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -183,4 +183,4 @@ Released under the MIT License. See [LICENSE](LICENSE).
 
 ## Author
 
-Built by [@jaydenxaf](https://github.com/jaydenxaf).
+Built by [@jaydenxf](https://github.com/jaydenxf).
