@@ -136,18 +136,23 @@ For a guided tour, open [`notebooks/01_walkthrough.ipynb`](notebooks/01_walkthro
 
 ```
 .
+├── .github/workflows/     # CI workflow (pytest)
 ├── src/
-│   ├── model.py       # VGG-style architecture (BatchNorm / GroupNorm option)
-│   ├── train.py       # baseline training
-│   ├── attacks.py     # FGSM and PGD implementations
-│   ├── defense.py     # custom @tf.function adversarial training loop
-│   ├── ablate_bn.py   # controlled 2x2 BN vs. GroupNorm ablation
-│   └── evaluate.py    # batched 10k eval, transfer/masking checks, plots
-├── notebooks/         # walkthrough and visualizations
-├── examples/          # sample image for the demo notebook
-├── tests/             # unit tests
-├── results/           # figures and metrics JSONs
-├── requirements.txt
+│   ├── model.py           # VGG-style architecture (BatchNorm / GroupNorm option)
+│   ├── train.py           # baseline training
+│   ├── attacks.py         # FGSM and PGD implementations
+│   ├── defense.py         # custom @tf.function adversarial training loop
+│   ├── ablate_bn.py       # controlled 2x2 BN vs. GroupNorm ablation
+│   └── evaluate.py        # batched 10k eval, transfer/masking checks, plots
+├── scripts/               # demo gallery export utilities
+├── notebooks/             # walkthrough and visualizations
+├── examples/              # sample CIFAR-10 images for Gradio demo & notebook
+├── tests/                 # unit tests
+├── results/               # figures and metrics JSONs
+├── app.py                 # interactive Gradio adversarial sandbox demo
+├── pyproject.toml         # package & tool configuration
+├── requirements.txt       # runtime dependencies
+├── requirements-dev.txt   # development & test dependencies
 └── README.md
 ```
 
